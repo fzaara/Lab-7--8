@@ -119,6 +119,9 @@ tourList.addEventListener("click", function(event) {
 
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
+
+
+
 // - One update() function: filter the items, draw them, update #count.
 // - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
 // - #searchBox (input event) sets query. Ignore capital letters.
