@@ -1,6 +1,8 @@
 // Lab 7: Campus Cafe page (index.html). Test after each step.
 // If you use an AI tool, describe how you used it in a comment here.
 
+//I used AI to confirm if the 'save' button and counter function was working fine, had some issues with it. But I understand the functions for majority of the code now.//
+
 // PART B: CHANGE THE PAGE
 // - Set the h1 (#pageTitle) text to a title of your choice.
 const pageTitle = document.querySelector("#pageTitle"); //finds the element with the ID of pagetitle //
@@ -20,9 +22,10 @@ noteBtn.addEventListener("click", () =>{
 
 // - Dark mode button (#themeBtn): switch data-bs-theme on <html>
 //   between "light" and "dark", change its text, and update aria-pressed.
-const themeBtn = document.querySelector("#themeBtn");
 
-themeBtn.addEventListener("click", function() {
+const themeBtn = document.querySelector("#themeBtn"); 
+
+themeBtn.addEventListener("click", function() {  
 
   const currentTheme = document.documentElement.getAttribute("data-bs-theme");
 
@@ -120,9 +123,103 @@ tourList.addEventListener("click", function(event) {
 // PART D: FILTER AND SEARCH
 // - Two state variables: activeCategory and query.
 
-
+let activeCategory = "ALL";
+let query = "";
 
 // - One update() function: filter the items, draw them, update #count.
+
+const searchBox = document.querySelector("#searchBox");
+const count = document.querySelector("#count");
+
+function update() {
+    const filteredItems = items.filter(item => {
+        const matchesCategory = activeCategory === "ALL" || item.category === activeCategory;
+        const matchesQuery = item.title.toLowerCase().includes(query.toLowerCase());
+        return matchesCategory && matchesQuery;
+    });
+
+}
 // - Category buttons (.filter-btn) set activeCategory, move is-active and aria-pressed.
-// - #searchBox (input event) sets query. Ignore capital letters.
-// - #count shows "Showing 3 of 8 items". If nothing matches, show a message.
+
+const textContent = `Showing ${filteredItems.length} of ${items.length} items`;
+
+ if (filteredItems.length === 0) {
+
+        tourList.innerHTML = "<p>No items match your search.</p>";
+
+    } else {
+
+        tourList.innerHTML = filteredItems.map(cardHTML).join("");
+
+    }
+
+update();
+
+const filterButtons = document.querySelectorAll(".filter-btn");
+
+filterButtons.forEach(btn => {
+
+    btn.addEventListener("click", function() {
+
+        activeCategory = btn.dataset.category;
+
+        // Update the active button
+        filterButtons.forEach(b => {
+
+            const isActive = b === btn;
+
+            b.classList.toggle("is-active", isActive);
+
+            b.setAttribute("aria-pressed", isActive);
+
+        });
+
+        update();
+
+    });
+
+});
+
+
+searchBox.addEventListener("input", function() { //listens for input event on the search box//
+
+    query = searchBox.value.toLowerCase();
+
+    update();
+
+});
+
+
+tourList.addEventListener("click", function(event) {
+
+    const btn = event.target.closest(".save-btn");
+
+    if (!btn) {
+        return;
+    }
+
+    const id = Number(btn.dataset.id);
+
+    const isSaved = btn.classList.toggle("is-saved");
+
+    btn.textContent = isSaved ? "Saved" : "Save";
+
+    btn.setAttribute("aria-pressed", isSaved);
+
+    if (isSaved) {
+
+        savedIds.push(id);
+
+    } else {
+
+        savedIds.splice(savedIds.indexOf(id), 1);
+
+    }
+
+    savedCount.textContent = savedIds.length;
+
+});
+
+
+
+
